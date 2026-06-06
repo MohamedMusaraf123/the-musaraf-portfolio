@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUSARAF_SYS :: Full Stack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Bebas+Neue&family=Oxanium:wght@200..800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-0: #080b0a;
+    --bg-1: #0c110f;
+    --bg-2: #101712;
+    --bg-panel: #0e1410;
+    --border: #1a2e22;
+    --border-bright: #1f3d28;
+    --green: #00ff88;
+    --green-dim: #00cc6a;
+    --green-muted: #007a3d;
+    --green-ghost: rgba(0,255,136,0.06);
+    --cyan: #00e5ff;
+    --cyan-dim: #00b8cc;
+    --cyan-muted: #006d80;
+    --cyan-ghost: rgba(0,229,255,0.05);
+    --amber: #ffb300;
+    --amber-dim: #cc8f00;
+    --amber-muted: #7a5500;
+    --amber-ghost: rgba(255,179,0,0.06);
+    --text-primary: #c8d8c8;
+    --text-secondary: #6a8a72;
+    --text-dim: #3d5442;
+    --scanline: rgba(0,255,136,0.03);
+    --glow-green: 0 0 8px rgba(0,255,136,0.4), 0 0 20px rgba(0,255,136,0.1);
+    --glow-cyan: 0 0 8px rgba(0,229,255,0.4), 0 0 20px rgba(0,229,255,0.1);
+    --glow-amber: 0 0 8px rgba(255,179,0,0.4), 0 0 20px rgba(255,179,0,0.1);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg-0);
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR ── */
+  #cursor {
+    position: fixed;
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--green);
+    border-radius: 1px;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%) rotate(45deg);
+    transition: width .12s, height .12s, border-color .12s;
+    box-shadow: var(--glow-green);
+    mix-blend-mode: screen;
+  }
+  #cursor-dot {
+    position: fixed;
+    width: 4px; height: 4px;
+    background: var(--green);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    box-shadow: var(--glow-green);
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* ── SCANLINES ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      var(--scanline) 2px,
+      var(--scanline) 4px
+    );
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events: none;
+    z-index: 8999;
+    opacity: 0.5;
+  }
+
+  /* ── BOOT SCREEN ── */
+  #boot {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-0);
+    z-index: 8000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 60px;
+    animation: bootFade 0.4s ease 3.2s forwards;
+  }
+  @keyframes bootFade {
+    to { opacity: 0; pointer-events: none; }
+  }
+  .boot-line {
+    color: var(--green);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    opacity: 0;
+    white-space: nowrap;
+  }
+  .boot-line.amber { color: var(--amber); }
+  .boot-line.cyan { color: var(--cyan); }
+  .boot-line:nth-child(1) { animation: reveal .05s .1s forwards; }
+  .boot-line:nth-child(2) { animation: reveal .05s .4s forwards; }
+  .boot-line:nth-child(3) { animation: reveal .05s .7s forwards; }
+  .boot-line:nth-child(4) { animation: reveal .05s 1.0s forwards; }
+  .boot-line:nth-child(5) { animation: reveal .05s 1.3s forwards; }
+  .boot-line:nth-child(6) { animation: reveal .05s 1.6s forwards; }
+  .boot-line:nth-child(7) { animation: reveal .05s 1.9s forwards; }
+  .boot-line:nth-child(8) { animation: reveal .05s 2.2s forwards; }
+  .boot-line:nth-child(9) { animation: reveal .05s 2.5s forwards; }
+  @keyframes reveal { to { opacity: 1; } }
+
+  /* ── LAYOUT ── */
+  #app {
+    opacity: 0;
+    animation: appIn 0.6s ease 3.6s forwards;
+  }
+  @keyframes appIn { to { opacity: 1; } }
+
+  /* ── TOPBAR ── */
+  #topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 42px;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 500;
+    backdrop-filter: blur(4px);
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .topbar-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--green);
+    text-shadow: var(--glow-green);
+  }
+  .topbar-sep {
+    color: var(--text-dim);
+    font-size: 10px;
+  }
+  .topbar-pid {
+    color: var(--text-secondary);
+    font-size: 10px;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: var(--glow-green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  #clock {
+    font-size: 11px;
+    color: var(--amber);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  /* ── SIDEBAR NAV ── */
+  #sidebar {
+    position: fixed;
+    left: 0; top: 42px; bottom: 0;
+    width: 220px;
+    background: var(--bg-1);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 400;
+    overflow-y: auto;
+  }
+  .nav-section-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    padding: 12px 20px 4px;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    cursor: none;
+  }
+  .nav-item:hover, .nav-item.active {
+    background: var(--green-ghost);
+    color: var(--green);
+    border-left-color: var(--green);
+  }
+  .nav-item .nav-icon {
+    font-size: 10px;
+    color: var(--text-dim);
+    min-width: 14px;
+    transition: color 0.15s;
+  }
+  .nav-item:hover .nav-icon { color: var(--green); }
+  .nav-badge {
+    margin-left: auto;
+    font-size: 9px;
+    background: var(--green-muted);
+    color: var(--green);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  /* ── MAIN ── */
+  #main {
+    margin-left: 220px;
+    margin-top: 42px;
+    padding: 32px;
+    min-height: calc(100vh - 42px);
+    max-width: 1100px;
+  }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 24px;
+    opacity: 0;
+    transform: translateY(12px);
+    animation: panelIn 0.4s ease forwards;
+  }
+  .panel:nth-child(1) { animation-delay: 3.8s; }
+  .panel:nth-child(2) { animation-delay: 3.95s; }
+  .panel:nth-child(3) { animation-delay: 4.1s; }
+  .panel:nth-child(4) { animation-delay: 4.25s; }
+  .panel:nth-child(5) { animation-delay: 4.4s; }
+  .panel:nth-child(6) { animation-delay: 4.55s; }
+  @keyframes panelIn {
+    to { opacity: 1; transform: none; }
+  }
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-2);
+  }
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+  .panel-title .icon { color: var(--green); }
+  .panel-title .icon.amber { color: var(--amber); }
+  .panel-title .icon.cyan { color: var(--cyan); }
+  .panel-controls {
+    display: flex;
+    gap: 6px;
+  }
+  .wdot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1px solid;
+  }
+  .wdot.red { border-color: #ff5f57; background: #ff5f5720; }
+  .wdot.yellow { border-color: #febc2e; background: #febc2e20; }
+  .wdot.green { border-color: var(--green); background: var(--green-ghost); }
+  .panel-body { padding: 20px 20px; }
+
+  /* ── HERO ── */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: start;
+  }
+  .hero-prompt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .prompt-sym { color: var(--green); font-size: 14px; }
+  .prompt-path { color: var(--cyan); font-size: 11px; }
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 0.95;
+    letter-spacing: 4px;
+    color: var(--green);
+    text-shadow: var(--glow-green);
+    margin-bottom: 6px;
+  }
+  .hero-role {
+    font-family: 'Oxanium', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero-summary {
+    font-size: 12px;
+    color: var(--text-secondary);
+    max-width: 580px;
+    line-height: 1.9;
+    border-left: 2px solid var(--green-muted);
+    padding-left: 14px;
+  }
+  .hero-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 200px;
+  }
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 2px;
+  }
+  .meta-label { font-size: 9px; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+  .meta-value { font-size: 11px; color: var(--green); }
+  .meta-value.cyan { color: var(--cyan); }
+  .meta-value.amber { color: var(--amber); }
+  .hero-links {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-decoration: none;
+    border-radius: 1px;
+    transition: all 0.15s;
+    cursor: none;
+  }
+  .btn-green {
+    background: var(--green-ghost);
+    border: 1px solid var(--green-muted);
+    color: var(--green);
+  }
+  .btn-green:hover {
+    background: rgba(0,255,136,0.12);
+    border-color: var(--green);
+    box-shadow: var(--glow-green);
+  }
+  .btn-cyan {
+    background: var(--cyan-ghost);
+    border: 1px solid var(--cyan-muted);
+    color: var(--cyan);
+  }
+  .btn-cyan:hover {
+    background: rgba(0,229,255,0.1);
+    border-color: var(--cyan);
+    box-shadow: var(--glow-cyan);
+  }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .stat-cell {
+    background: var(--bg-panel);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+  .stat-num.green { color: var(--green); text-shadow: var(--glow-green); }
+  .stat-num.cyan { color: var(--cyan); text-shadow: var(--glow-cyan); }
+  .stat-num.amber { color: var(--amber); text-shadow: var(--glow-amber); }
+  .stat-label { font-size: 9px; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+
+  /* ── EXPERIENCE ── */
+  .exp-entry {
+    position: relative;
+    padding: 18px 18px 18px 28px;
+    border-left: 1px solid var(--border);
+    margin-left: 10px;
+    margin-bottom: 8px;
+  }
+  .exp-entry::before {
+    content: '';
+    position: absolute;
+    left: -4px; top: 22px;
+    width: 7px; height: 7px;
+    background: var(--amber);
+    border-radius: 1px;
+    box-shadow: var(--glow-amber);
+    transform: rotate(45deg);
+  }
+  .exp-company {
+    font-family: 'Oxanium', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: 2px;
+  }
+  .exp-role {
+    font-size: 11px;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+  .exp-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+  }
+  .exp-bullets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .exp-bullet {
+    display: flex;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    padding: 8px 10px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 1px;
+    transition: border-color 0.15s;
+  }
+  .exp-bullet:hover {
+    border-color: var(--amber-muted);
+    background: var(--amber-ghost);
+    color: var(--text-primary);
+  }
+  .bullet-sym { color: var(--amber); flex-shrink: 0; font-size: 10px; margin-top: 1px; }
+
+  /* ── SKILLS ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .skill-group {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 1px;
+  }
+  .skill-group-title {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .skill-group-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 1px;
+    border: 1px solid;
+    letter-spacing: 0.3px;
+  }
+  .tag-green { background: var(--green-ghost); border-color: var(--green-muted); color: var(--green); }
+  .tag-cyan { background: var(--cyan-ghost); border-color: var(--cyan-muted); color: var(--cyan); }
+  .tag-amber { background: var(--amber-ghost); border-color: var(--amber-muted); color: var(--amber); }
+  .tag-dim { background: var(--bg-0); border-color: var(--border-bright); color: var(--text-secondary); }
+
+  /* ── EDUCATION ── */
+  .edu-block {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .edu-degree {
+    font-family: 'Oxanium', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--cyan);
+    margin-bottom: 4px;
+  }
+  .edu-inst { font-size: 11px; color: var(--text-secondary); }
+  .edu-meta { font-size: 10px; color: var(--text-dim); margin-top: 4px; }
+  .edu-score {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .score-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--cyan);
+    text-shadow: var(--glow-cyan);
+  }
+  .score-label { font-size: 9px; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+
+  /* ── TERMINAL BLOCK ── */
+  .term-block {
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 16px;
+    font-size: 11px;
+  }
+  .term-line { display: flex; gap: 8px; margin-bottom: 4px; }
+  .term-ps { color: var(--green); }
+  .term-cmd { color: var(--text-primary); }
+  .term-out { color: var(--text-secondary); padding-left: 16px; margin-bottom: 2px; }
+  .term-out.hi { color: var(--amber); }
+  .term-out.cyan { color: var(--cyan); }
+  .term-cursor {
+    display: inline-block;
+    width: 7px; height: 13px;
+    background: var(--green);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+    margin-left: 2px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── FOOTER ── */
+  #footer {
+    margin-left: 220px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-1);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+  .footer-sig { color: var(--green); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main, #footer { margin-left: 0; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .exp-bullets { grid-template-columns: 1fr; }
+    .skills-grid { grid-template-columns: 1fr; }
+    .edu-block { flex-direction: column; }
+  }
+
+  /* ── SECTION DIVIDER ── */
+  .section-id {
+    font-family: 'Oxanium', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  /* ── HOVER GLITCH ── */
+  .hero-name:hover {
+    animation: glitch .2s steps(2) infinite;
+  }
+  @keyframes glitch {
+    0% { text-shadow: -2px 0 var(--cyan), 2px 0 var(--amber), var(--glow-green); }
+    50% { text-shadow: 2px 0 var(--cyan), -2px 0 var(--amber), var(--glow-green); }
+    100% { text-shadow: var(--glow-green); }
+  }
+
+  /* ── SCROLL ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg-0); }
+  ::-webkit-scrollbar-thumb { background: var(--green-muted); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <div class="boot-line">MUSARAF_OS v2.5 — Full Stack Runtime Environment</div>
+  <div class="boot-line">> Initializing kernel modules................. [OK]</div>
+  <div class="boot-line amber">> Loading Angular, React, Node.js, PHP drivers... [OK]</div>
+  <div class="boot-line cyan">> Mounting MySQL / MariaDB / AWS_S3 filesystems.. [OK]</div>
+  <div class="boot-line">> Starting WebSocket daemon...................... [OK]</div>
+  <div class="boot-line amber">> Binding Razorpay, FCM, GitLab API............. [OK]</div>
+  <div class="boot-line cyan">> Spawning developer process [PID 2350]......... [OK]</div>
+  <div class="boot-line">> All systems nominal. Uptime: 2.5 years</div>
+  <div class="boot-line amber">> <span style="color:var(--green)">PORTFOLIO READY</span> — Loading interface<span class="term-cursor"></span></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">MUSARAF</span>
+      <span class="topbar-sep">│</span>
+      <span class="topbar-pid">PID:2350 · UID:dev · GRP:fullstack</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-status">
+        <div class="status-dot"></div>
+        ONLINE
+      </div>
+      <span style="color:var(--text-dim);font-size:10px">Coimbatore, TN, India</span>
+      <div id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="nav-section-label">// navigate</div>
+    <a class="nav-item active" href="#hero">
+      <span class="nav-icon">▶</span> ~/ home
+    </a>
+    <a class="nav-item" href="#stats">
+      <span class="nav-icon">▶</span> ./metrics
+    </a>
+    <a class="nav-item" href="#experience">
+      <span class="nav-icon">▶</span> ./experience <span class="nav-badge">1</span>
+    </a>
+    <a class="nav-item" href="#skills">
+      <span class="nav-icon">▶</span> ./skills
+    </a>
+    <a class="nav-item" href="#education">
+      <span class="nav-icon">▶</span> ./education
+    </a>
+    <a class="nav-item" href="#contact">
+      <span class="nav-icon">▶</span> ./contact
+    </a>
+
+    <div class="nav-section-label" style="margin-top:16px">// stack</div>
+    <div class="nav-item" style="pointer-events:none;opacity:0.7">
+      <span class="nav-icon" style="color:var(--green)">◆</span> Angular
+    </div>
+    <div class="nav-item" style="pointer-events:none;opacity:0.7">
+      <span class="nav-icon" style="color:var(--cyan)">◆</span> React
+    </div>
+    <div class="nav-item" style="pointer-events:none;opacity:0.7">
+      <span class="nav-icon" style="color:var(--amber)">◆</span> Node.js
+    </div>
+    <div class="nav-item" style="pointer-events:none;opacity:0.7">
+      <span class="nav-icon" style="color:var(--green)">◆</span> PHP
+    </div>
+    <div class="nav-item" style="pointer-events:none;opacity:0.7">
+      <span class="nav-icon" style="color:var(--cyan)">◆</span> MySQL
+    </div>
+
+    <div class="nav-section-label" style="margin-top:16px">// sys</div>
+    <div class="nav-item" style="pointer-events:none;">
+      <span class="nav-icon">▸</span> <span style="color:var(--green)">9360735479</span>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main id="main">
+
+    <!-- HERO -->
+    <div class="panel" id="hero">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">◈</span> PROFILE.SH — USER IDENTIFICATION</div>
+        <div class="panel-controls">
+          <div class="wdot red"></div>
+          <div class="wdot yellow"></div>
+          <div class="wdot green"></div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-prompt">
+              <span class="prompt-sym">$</span>
+              <span class="prompt-path">~/portfolio</span>
+              <span style="color:var(--text-dim);font-size:11px">cat whoami.txt</span>
+            </div>
+            <div class="hero-name">MOHAMED<br>MUSARAF</div>
+            <div class="hero-role">Full Stack Developer</div>
+            <div class="hero-summary">
+              2.5 years building scalable web & mobile applications across trading, healthcare, agriculture, and productivity domains — delivering high-performing full-stack solutions end-to-end.
+            </div>
+            <div class="hero-links" style="margin-top:18px">
+              <a href="tel:9360735479" class="btn btn-green">
+                <span>📞</span> +91 9360735479
+              </a>
+              <a href="https://linkedin.com/in/mohamed-musaraf-934547230" target="_blank" class="btn btn-cyan">
+                <span>⚡</span> LinkedIn
+              </a>
+              <a href="mailto:musaraf@email.com" class="btn btn-green">
+                <span>✉</span> Email
+              </a>
+            </div>
+          </div>
+          <div class="hero-meta">
+            <div class="meta-item">
+              <span class="meta-label">Location</span>
+              <span class="meta-value cyan">Tiruchirappalli, TN</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Status</span>
+              <span class="meta-value">● Available</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Primary Stack</span>
+              <span class="meta-value amber">MEAN / LAMP</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Current Employer</span>
+              <span class="meta-value">AnnamSoft</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Education</span>
+              <span class="meta-value cyan">B.E. ECE · 8.70</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="panel" id="stats">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon amber">◈</span> METRICS.LOG — PERFORMANCE COUNTERS</div>
+        <div class="panel-controls">
+          <div class="wdot red"></div><div class="wdot yellow"></div><div class="wdot green"></div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-cell">
+          <div class="stat-num green">2.5</div>
+          <div class="stat-label">Years Production Exp</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num amber">8+</div>
+          <div class="stat-label">Domains Served</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num cyan">12+</div>
+          <div class="stat-label">Technologies</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num green">8.70</div>
+          <div class="stat-label">CGPA Score</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="panel" id="experience">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">◈</span> EXPERIENCE.LOG — PROCESS HISTORY</div>
+        <div class="panel-controls">
+          <div class="wdot red"></div><div class="wdot yellow"></div><div class="wdot green"></div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="exp-entry">
+          <div class="exp-company">ANNAMSOFT</div>
+          <div class="exp-role">Software Engineer — Full Stack</div>
+          <div class="exp-meta">
+            <span>▸ Sep 2023 – Present</span>
+            <span>▸ Coimbatore, Tamil Nadu</span>
+            <span style="color:var(--amber)">▸ ACTIVE PROCESS</span>
+          </div>
+          <div class="exp-bullets">
+            <div class="exp-bullet"><span class="bullet-sym">▹</span>Engineered dual-server backend (Node.js + PHP) with MySQL/MariaDB/Sequelize — optimized for high-traffic reliability.</div>
+            <div class="exp-bullet"><span class="bullet-sym">▹</span>Built real-time systems with WebSockets and Firebase Cloud Messaging for chat, notifications, and live feeds.</div>
+            <div class="exp-bullet"><span class="bullet-sym">▹</span>Spearheaded hybrid mobile apps using AngularJS + Apache Cordova — QR scanning, media capture, GPS tracking.</div>
+            <div class="exp-bullet"><span class="bullet-sym">▹</span>Architected offline-first SQLite mobile functionality with auto-sync on network restoration.</div>
+            <div class="exp-bullet"><span class="bullet-sym">▹</span>Implemented RBAC with Google OAuth, JWT, dynamic page rendering across patient/doctor/therapist roles.</div>
+            <div class="exp-bullet"><span class="bullet-sym">▹</span>Delivered data-intensive dashboards with Apache ECharts, Chart.js, Recharts including Gantt charts.</div>
+            <div class="exp-bullet"><span class="bullet-sym">▹</span>Integrated Razorpay (payments), GitLab API (task sync), AWS S3, and SMTP into production systems.</div>
+            <div class="exp-bullet"><span class="bullet-sym">▹</span>Standardized Angular apps with NGRX state management; added i18n multi-language and theme switching.</div>
+            <div class="exp-bullet"><span class="bullet-sym">▹</span>Wrote Jest + Supertest unit test suites covering all REST API endpoints for quality assurance.</div>
+            <div class="exp-bullet"><span class="bullet-sym">▹</span>Built document management with AWS S3, server-side storage, and digital signature pad integration.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="panel" id="skills">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon cyan">◈</span> SKILLS.MAP — LOADED MODULES</div>
+        <div class="panel-controls">
+          <div class="wdot red"></div><div class="wdot yellow"></div><div class="wdot green"></div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="skills-grid">
+          <div class="skill-group">
+            <div class="skill-group-title">Backend</div>
+            <div class="skill-tags">
+              <span class="tag tag-green">Node.js</span>
+              <span class="tag tag-green">Express.js</span>
+              <span class="tag tag-green">PHP</span>
+              <span class="tag tag-green">RESTful APIs</span>
+              <span class="tag tag-green">WebSockets</span>
+              <span class="tag tag-green">OAuth 2.0</span>
+              <span class="tag tag-green">JWT</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-group-title">Frontend</div>
+            <div class="skill-tags">
+              <span class="tag tag-cyan">Angular</span>
+              <span class="tag tag-cyan">AngularJS</span>
+              <span class="tag tag-cyan">React.js</span>
+              <span class="tag tag-cyan">TypeScript</span>
+              <span class="tag tag-cyan">HTML5</span>
+              <span class="tag tag-cyan">CSS3</span>
+              <span class="tag tag-cyan">NGRX</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-group-title">Database & Storage</div>
+            <div class="skill-tags">
+              <span class="tag tag-amber">MySQL</span>
+              <span class="tag tag-amber">MariaDB</span>
+              <span class="tag tag-amber">SQLite</span>
+              <span class="tag tag-amber">Sequelize ORM</span>
+              <span class="tag tag-amber">AWS S3</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-group-title">Mobile & Integrations</div>
+            <div class="skill-tags">
+              <span class="tag tag-green">Apache Cordova</span>
+              <span class="tag tag-green">FCM</span>
+              <span class="tag tag-cyan">Razorpay</span>
+              <span class="tag tag-cyan">GitLab API</span>
+              <span class="tag tag-amber">Playwright</span>
+              <span class="tag tag-amber">Jest</span>
+              <span class="tag tag-dim">Postman</span>
+              <span class="tag tag-dim">SMTP</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-group-title">Data Visualization</div>
+            <div class="skill-tags">
+              <span class="tag tag-cyan">Apache ECharts</span>
+              <span class="tag tag-cyan">Chart.js</span>
+              <span class="tag tag-cyan">Recharts</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-group-title">Domains</div>
+            <div class="skill-tags">
+              <span class="tag tag-dim">Trading</span>
+              <span class="tag tag-dim">Healthcare</span>
+              <span class="tag tag-dim">Agriculture</span>
+              <span class="tag tag-dim">Doc Management</span>
+              <span class="tag tag-dim">Productivity</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="panel" id="education">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon amber">◈</span> EDUCATION.DAT — BOOT RECORD</div>
+        <div class="panel-controls">
+          <div class="wdot red"></div><div class="wdot yellow"></div><div class="wdot green"></div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="edu-block">
+          <div>
+            <div class="edu-degree">B.E. Electronics &amp; Communication Engineering</div>
+            <div class="edu-inst">Saranathan College of Engineering · Tiruchirappalli</div>
+            <div class="edu-meta">▸ Graduated 2023</div>
+          </div>
+          <div class="edu-score">
+            <div class="score-num">8.70</div>
+            <div class="score-label">CGPA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT / TERMINAL -->
+    <div class="panel" id="contact">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon cyan">◈</span> CONTACT.SH — OPEN CHANNEL</div>
+        <div class="panel-controls">
+          <div class="wdot red"></div><div class="wdot yellow"></div><div class="wdot green"></div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="term-block">
+          <div class="term-line">
+            <span class="term-ps">musaraf@dev:~$</span>
+            <span class="term-cmd">./contact --list-channels</span>
+          </div>
+          <div class="term-out hi">CHANNEL         VALUE                                   STATUS</div>
+          <div class="term-out">──────────────────────────────────────────────────────────</div>
+          <div class="term-out">phone           <span style="color:var(--green)">+91 9360735479</span>                      ACTIVE</div>
+          <div class="term-out">linkedin        <span style="color:var(--cyan)">in/mohamed-musaraf-934547230</span>        ACTIVE</div>
+          <div class="term-out">location        <span style="color:var(--amber)">Tiruchirappalli, Tamil Nadu, India</span>  ONLINE</div>
+          <div class="term-out">availability    <span style="color:var(--green)">OPEN TO OPPORTUNITIES</span>               ● READY</div>
+          <div class="term-out">──────────────────────────────────────────────────────────</div>
+          <div class="term-line" style="margin-top:8px">
+            <span class="term-ps">musaraf@dev:~$</span>
+            <span class="term-cmd">echo $STATUS</span>
+          </div>
+          <div class="term-out hi">Full Stack Developer · 2.5 YOE · Angular · React · Node.js · PHP</div>
+          <div class="term-line" style="margin-top:8px">
+            <span class="term-ps">musaraf@dev:~$</span>
+            <span class="term-cursor"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <div id="footer">
+    <span>© 2025 <span class="footer-sig">Mohammed Musaraf</span> · All processes reserved</span>
+    <span style="color:var(--green)">SYS_UPTIME: <span id="uptime">0d 0h 0m</span></span>
+    <span>BUILD v2.5.0 · Coimbatore, TN</span>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const dot = document.getElementById('cursor-dot');
+let mx = 0, my = 0, cx = 0, cy = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animate() {
+  cx += (mx - cx) * 0.18;
+  cy += (my - cy) * 0.18;
+  cursor.style.left = cx + 'px';
+  cursor.style.top = cy + 'px';
+  dot.style.left = mx + 'px';
+  dot.style.top = my + 'px';
+  requestAnimationFrame(animate);
+})();
+document.querySelectorAll('a, .nav-item, .exp-bullet, .btn').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '28px';
+    cursor.style.height = '28px';
+    cursor.style.borderColor = 'var(--amber)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '18px';
+    cursor.style.height = '18px';
+    cursor.style.borderColor = 'var(--green)';
+  });
+});
+
+// CLOCK
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-IN', { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// UPTIME (counts from page load)
+const startTime = Date.now();
+setInterval(() => {
+  const s = Math.floor((Date.now() - startTime) / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor((s%86400)/3600);
+  const m = Math.floor((s%3600)/60), sec = s % 60;
+  document.getElementById('uptime').textContent =
+    `${d}d ${h}h ${m}m ${String(sec).padStart(2,'0')}s`;
+}, 1000);
+
+// ACTIVE NAV
+const sections = document.querySelectorAll('.panel[id]');
+const navItems = document.querySelectorAll('.nav-item');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navItems.forEach(n => {
+        n.classList.toggle('active', n.getAttribute('href') === '#' + e.target.id);
+      });
+    }
+  });
+}, { threshold: 0.4 });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
